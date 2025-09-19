@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG-CO-02 Venta de Insumos - Matiz</title>
+    <style>
+        :root {
+            --color-primary: #A7D129; /* Verde Manzana Claro */
+            --color-primary-dark: #8DB600;
+            --color-text: #212529; /* Gris oscuro para alto contraste */
+            --color-text-light: #f8f9fa; /* Color claro para texto sobre fondos oscuros */
+            --color-background: #f8f9fa;
+            --color-surface: #ffffff;
+            --color-border: #ced4da;
+            --color-header-dark-bg: #343a40; /* Gris oscuro para encabezados de acordeón */
+            --color-header-dark-hover: #495057;
+            --color-cell-highlight-bg: #e9ecef; /* Gris 30% para celdas */
+            --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: var(--font-family);
+            line-height: 1.6;
+            color: var(--color-text);
+            background-color: var(--color-background);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Header --- */
+        .main-header {
+            background-color: var(--color-surface);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--color-primary-dark);
+        }
+
+        .doc-info {
+            font-size: 0.9em;
+            color: #6c757d;
+            text-align: right;
+        }
+
+        /* --- Controles (Filtros y Búsqueda) --- */
+        .controls {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group select, .control-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            font-size: 1em;
+            background-color: var(--color-surface);
+        }
+        .control-group select:focus, .control-group input:focus {
+            outline: none;
+            border-color: var(--color-primary-dark);
+            box-shadow: 0 0 0 3px rgba(167, 209, 41, 0.3);
+        }
+
+        /* --- Secciones Generales --- */
+        .content-section {
+            background-color: var(--color-surface);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-top: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .content-section h2 {
+            color: var(--color-primary-dark);
+            border-bottom: 2px solid var(--color-primary);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        
+        /* --- Estilos de Tabla --- */
+        .custom-table, .steps-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-wrap: break-word;
+        }
+        .custom-table td, .steps-table td {
+            border: 1px solid var(--color-border);
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+            hyphens: auto;
+            font-size: 0.97em;
+        }
+        .custom-table th, .steps-table thead th {
+            background-color: var(--color-primary);
+            color: var(--color-text);
+            font-weight: 600;
+            border: 1px solid var(--color-border);
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .custom-table tbody tr td:first-child,
+        .steps-table tbody tr td:first-child {
+            background-color: var(--color-cell-highlight-bg);
+            font-weight: bold;
+        }
+        .steps-table { table-layout: fixed; }
+        .steps-table th:nth-child(1) { width: 8%; }
+        .steps-table th:nth-child(2) { width: 66%; }
+        .steps-table th:nth-child(3) { width: 13%; }
+        .steps-table th:nth-child(4) { width: 13%; }
+        
+        .steps-table tr[data-responsable] { transition: background-color 0.2s; }
+        .steps-table tr[data-responsable]:hover { background-color: #fcfce3; }
+
+        /* --- Acordeón (CSS GRID) --- */
+        .accordion {
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+        }
+        .accordion-header {
+            background-color: var(--color-header-dark-bg);
+            color: var(--color-text-light);
+            padding: 9px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+        .accordion-header:hover { background-color: var(--color-header-dark-hover); }
+        .accordion-header h3 { margin: 0; font-size: 1.1em; }
+        .accordion-header .icon {
+            font-size: 1.4em; font-weight: bold; transition: transform 0.3s ease;
+        }
+        .accordion.active > .accordion-header .icon { transform: rotate(180deg); }
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s ease-in-out;
+        }
+        .accordion.active > .accordion-content {
+            grid-template-rows: 1fr;
+        }
+        .accordion-content-inner {
+             overflow: hidden;
+        }
+        .accordion-content-inner-padded {
+            padding: 20px;
+        }
+        .accordion-content .accordion { margin-top: 20px; }
+        
+        /* --- Footer --- */
+        .main-footer {
+            text-align: center; padding: 25px; margin-top: 30px; font-size: 0.9em; color: #6c757d; border-top: 1px solid var(--color-border);
+        }
+        .approval-section {
+            display: flex; justify-content: space-around; text-align: center; margin-top: 20px;
+        }
+        .approval-block {
+            border-top: 1px solid #6c757d; padding-top: 10px; width: 30%;
+        }
+        .approval-block .role { font-weight: bold; font-size: 1.1em; color: var(--color-text); }
+        .approval-block .name, .approval-block .title { font-size: 1em; }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .main-header, .approval-section { flex-direction: column; text-align: center; }
+            .doc-info { text-align: center; }
+            .controls { grid-template-columns: 1fr; }
+            .approval-block { width: 100%; margin-bottom: 15px; }
+            .steps-table thead, .custom-table thead { display: none; }
+            .steps-table, .custom-table, .steps-table tbody, .custom-table tbody, .steps-table tr, .custom-table tr {
+                display: block;
+            }
+            .steps-table td, .custom-table td { 
+                display: flex;
+                align-items: flex-start;
+                justify-content: flex-start; /* CORRECCIÓN DE ALINEACIÓN */
+            }
+            .steps-table tr, .custom-table tr { border: 1px solid var(--color-border); margin-bottom: 15px; }
+            .steps-table td, .custom-table td {
+                border: none;
+                border-bottom: 1px solid #f0f0f0;
+                padding: 10px;
+                width: auto !important;
+            }
+             .steps-table td:last-child, .custom-table td:last-child { border-bottom: none; }
+            .steps-table td::before, .custom-table td::before {
+                content: attr(data-label);
+                font-weight: bold;
+                margin-right: 15px;
+                flex-shrink: 0;
+                width: 35%; /* Ancho ajustado para etiquetas */
+                color: var(--color-text);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo">MATIZ</div>
+        <div class="doc-info">
+            <strong>PROCEDIMIENTO: VENTA DE INSUMOS</strong><br>
+            CÓDIGO: PG-CO-02 | Revisión: 01
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="filter-responsable">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    Filtrar por Responsable
+                </label>
+                <select id="filter-responsable">
+                    <option value="todos">-- Todos los Responsables --</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="filter-registro">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    Filtrar por Registro
+                </label>
+                <select id="filter-registro">
+                    <option value="todos">-- Todos los Registros --</option>
+                </select>
+            </div>
+            <div class="control-group" style="grid-column: 1 / -1;">
+                 <label for="search-input">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    Búsqueda Interactiva
+                </label>
+                <input type="text" id="search-input" list="search-suggestions" placeholder="Escriba para buscar y ver sugerencias...">
+                <datalist id="search-suggestions"></datalist>
+            </div>
+        </div>
+
+        <section id="objetivo" class="content-section">
+            <h2>OBJETIVO</h2>
+            <p>Describir los pasos necesarios para la venta de insumos en todos los locales de Matiz SAE</p>
+        </section>
+
+        <section id="alcance" class="content-section">
+            <h2>CAMPO DE APLICACIÓN</h2>
+             <table class="custom-table">
+                <thead><tr><th>DESDE</th><th>ABARCA</th><th>HASTA</th></tr></thead>
+                <tbody>
+                    <tr><td data-label="DESDE">Pedido del Cliente</td><td data-label="ABARCA">Ventas de insumos suministrados por Matiz SAE</td><td data-label="HASTA">Envío o entrega del pedido al Cliente</td></tr>
+                    <tr><td data-label="DESDE">Alta de clientes</td><td data-label="ABARCA">Nuevos clientes en Matiz SAE</td><td data-label="HASTA">Registro y activación en el sistema</td></tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <section id="desarrollo" class="content-section">
+            <h2>DESARROLLO</h2>
+            <div id="steps-container">
+            </div>
+        </section>
+
+        <section id="registros" class="content-section">
+            <h2>GESTION DE REGISTROS</h2>
+             <table class="custom-table">
+                <thead><tr><th>NOMBRE</th><th>RESPONSABLE</th><th>METODO ARCHIVO</th><th>TIEMPO</th><th>DISPOSICION</th></tr></thead>
+                <tbody>
+                    <tr><td data-label="NOMBRE">Factura impresa, con anexos según corresponda: a) Copia de documento de identidad, b) Orden de compra, c) Comprobante de giro o transferencia</td><td data-label="RESPONSABLE">Cajero</td><td data-label="METODO ARCHIVO">Según PG-FI-01 Caja de recaudaciones</td><td data-label="TIEMPO">-</td><td data-label="DISPOSICION">-</td></tr>
+                    <tr><td data-label="NOMBRE">Pedido</td><td data-label="RESPONSABLE">Cajero</td><td data-label="METODO ARCHIVO">Por número y fecha</td><td data-label="TIEMPO">03 años</td><td data-label="DISPOSICION">Se destruye o archivo muerto</td></tr>
+                    <tr><td data-label="NOMBRE">Boleta de Levante</td><td data-label="RESPONSABLE">Encargado de Depósito</td><td data-label="METODO ARCHIVO">Adjunto al pedido</td><td data-label="TIEMPO">03 años</td><td data-label="DISPOSICION">Se destruye o archivo muerto</td></tr>
+                    <tr><td data-label="NOMBRE">App Delivery / Sistema Ping / Sistema Inventiva</td><td data-label="RESPONSABLE">-</td><td data-label="METODO ARCHIVO">Archivo digital, se mantiene actualizado</td><td data-label="TIEMPO">-</td><td data-label="DISPOSICION">-</td></tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <section id="aprobaciones" class="content-section">
+            <h2>APROBACIONES</h2>
+            <div class="approval-section">
+                <div class="approval-block"><div class="role">ELABORADO</div><div class="name">MATEO ROMERO</div><div class="title">COORDINADOR DE CALIDAD</div></div>
+                <div class="approval-block"><div class="role">VERIFICADO</div><div class="name">JAVIER CÉSPEDES</div><div class="title">GERENTE COMERCIAL TÉCNICO</div></div>
+                <div class="approval-block"><div class="role">APROBADO</div><div class="name">JAVIER CÉSPEDES</div><div class="title">GERENTE COMERCIAL TÉCNICO</div></div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer class="main-footer">
+        <p>TODA COPIA IMPRESA DEL PRESENTE DOCUMENTO ES COPIA NO CONTROLADA, SALVO QUE LLEVE UN SELLO DE COPIA CONTROLADA.</p>
+        <p>&copy; 2025 Matiz SAE. Documento generado dinámicamente.</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const stepsData = [
+            {
+                id: '1', title: 'Recepción del Pedido',
+                items: [
+                    { id: '1.1', actividad: 'Recibe el pedido del Cliente presencialmente o a través de orden de compra, correo electrónico, llamada telefónica o WhatsApp y verifica la disponibilidad de lo solicitado.', responsable: 'Asesor de Ventas', registro: 'No aplica' },
+                    { id: '1.2', actividad: 'Si el Cliente es extranjero y el artículo solicitado está clasificado como RT (Régimen de turismo) solicita la copia del documento de identidad del Cliente para confirmar la nacionalidad y procesar la venta como exenta, para lo cual solicita la habilitación al Coordinador de Tl y aguarda para procesar la operación. Estos artículos RT también pueden comercializarse a nacionales imputando el IVA correspondiente al emitir la Factura.', responsable: 'Asesor de Ventas', registro: 'Copia del documento de identidad' },
+                    { id: '1.3', actividad: 'Si el cliente es nuevo, registrar según IT-IN-01 Instructivo Sistema Ping Módulo Ventas.', responsable: 'Asesor de Ventas', registro: 'No aplica' },
+                    { id: '1.4', actividad: 'Si el Cliente opera con orden de compra se debe contar primero con la misma para registrar el Pedido. Una vez recibida la orden de compra, imprime y entrega posteriormente al Cajero para adjuntar a la Factura.', responsable: 'Asesor de Ventas', registro: 'Orden de compra' },
+                    { id: '1.5', actividad: 'Si el Cliente solicita abonar por giro o transferencia, indica las cuentas habilitadas y solicita el comprobante una vez procesado el Pedido.', responsable: 'Asesor de Ventas', registro: 'Comprobante de giro o transferencia' },
+                    { id: '1.6', actividad: 'Si el Cliente solicita abonar con cheque diferido y no cuenta con línea de crédito habilitada, solicita a Cobranzas la autorización y aguarda la habilitación si la hubiere para procesar la operación.', responsable: 'Asesor de Ventas', registro: 'No aplica' },
+                    { id: '1.7', actividad: 'Para envíos con moto, consultar horarios y costos en PL-LO-10 Costos de envío Delivery. Para envíos con flota, consultar horarios y consideraciones en TB-LO-02 Horarios de reparto. Si es para envío por encomienda, consulta la transportadora por la cual se debe hacer el envio. Si el punto de entrega es diferente al habitual, registra el mismo en el Sistema.', responsable: 'Asesor de Ventas', registro: 'No aplica' },
+                    { id: '1.8', actividad: 'Si no se cuenta con el artículo, consulta en el Sistema Inventiva si hay un producto sustituto registrado ingresando en Ventas y Facturación > Definiciones > Consulta de artículos sustitutos e informa al Cliente sobre los articulos similares disponibles o direcciona el pedido hacia otras sucursales donde se cuente con disponibilidad.', responsable: 'Asesor de Ventas', registro: 'Sistema Inventiva' }
+                ]
+            },
+            {
+                id: '2', title: 'Registro del Pedido',
+                items: [
+                    { id: '2.1', actividad: 'Registra el pedido en el sistema según IT-IN-02 Preventas.', responsable: 'Asesor de Ventas', registro: 'Sistema Ping' }
+                ]
+            },
+            {
+                id: '3', title: 'Verificación del Pedido',
+                items: [
+                    { id: '3.1', actividad: 'Verifica la disponibilidad y: a) Si se cuenta con la totalidad de los ítems, procesa el Pedido del Cliente. b) Si alguno de los artículos solicitados no cuenta con existencia, informa al Asesor de Ventas de los ítems disponibles y solicita el registro de un nuevo pedido con lo disponible para procesarlo y entrega el Pedido original al Cajero para su anulación. c) Si no se cuenta con ninguno de los ítems, entrega el Pedido al Cajero para su anulación e informa al Asesor de Ventas.', responsable: 'Encargado de Depósito', registro: 'Pedido' },
+                    { id: '3.2', actividad: 'Los Pedidos no procesados anula según IT-IN-01 Instructivo Sistema Ping Módulo Ventas.', responsable: 'Cajero', registro: 'No aplica' }
+                ]
+            },
+            {
+                id: '4', title: 'Facturación y Cobro',
+                items: [
+                    { id: '4.1', actividad: 'Emite, imprime y realiza el cobro de la Factura según PG-FI-03 Caja de recaudaciones.', responsable: 'Cajero', registro: 'No aplica' }
+                ]
+            },
+            {
+                id: '5', title: 'Preparación del Pedido',
+                items: [
+                    { id: '5.1', actividad: 'Una vez facturado, prepara el pedido según IT-LO-01 Orden en Depósitos y CD.', responsable: 'Encargado de Depósito', registro: 'No aplica' },
+                    { id: '5.2', actividad: 'Una vez completada la preparación del pedido, firma el Pedido y solicita al Cajero la verificación.', responsable: 'Encargado de Depósito', registro: 'Pedido' }
+                ]
+            },
+            {
+                id: '6', title: 'Verificación Pre-Entrega',
+                items: [
+                    { id: '6.1', actividad: 'Verifica el pedido antes de la entrega considerando: 1) cantidad y código de los artículos 2) estado del envase o embalaje del producto 3) vencimiento de los artículos. Si detectase algún inconveniente, solicita el cambio del artículo al Encargado de Depósito.', responsable: 'Cajero', registro: 'Pedido' },
+                    { id: '6.2', actividad: 'Una vez verificado, firma el Pedido en el campo correspondiente.', responsable: 'Cajero', registro: 'Pedido' }
+                ]
+            },
+            {
+                id: '7', title: 'Entrega del Pedido',
+                subAccordions: [
+                    { 
+                        id: '7.1', title: 'RETIRA EL CLIENTE',
+                        items: [
+                            { id: '7.1.1', actividad: 'Entrega los artículos al Cliente y solicita la firma del Pedido como constancia de la entrega.', responsable: 'Encargado de Depósito', registro: 'Pedido' },
+                            { id: '7.1.2', actividad: 'Archiva el Pedido entregado.', responsable: 'Encargado de Depósito', registro: 'Pedido' }
+                        ]
+                    },
+                    {
+                        id: '7.2', title: 'DELIVERY CON MOTO',
+                        items: [
+                            { id: '7.2.1', actividad: 'Organiza las rutas y coordina con el Delivery las entregas. Entrega al Delivery la documentación de la venta con las indicaciones correspondientes.', responsable: 'Cajero', registro: 'Factura impresa' },
+                            { id: '7.2.2', actividad: 'Entrega los artículos y solicita al Delivery la firma del Pedido como constancia del retiro.', responsable: 'Encargado de Depósito', registro: 'Pedido' },
+                            { id: '7.2.3', actividad: 'Traslada el pedido y realiza la entrega al Cliente. Si corresponde, realiza el cobro.', responsable: 'Delivery', registro: 'No aplica' },
+                            { id: '7.2.4', actividad: 'Si debe hacer firmar la Factura, verifica que el firmante este autorizado consultando en la app el registro de firmas.', responsable: 'Delivery', registro: 'App Delivery / Factura impresa' },
+                            { id: '7.2.5', actividad: 'Finalizada la entrega, realiza la rendición de la documentación y los valores si fue realizado el cobro al Cajero y al Encargado de Depósito respectivamente.', responsable: 'Delivery', registro: 'No aplica' }
+                        ]
+                    },
+                    {
+                        id: '7.3', title: 'DELIVERY CON FLOTA',
+                        items: [
+                            { id: '7.3.1', actividad: 'Verifica en el Sistema Ping el listado de pedidos a entregar, asigna los choferes y coordina las entregas según los horarios establecidos en TB-LO-02 Horarios de repartos.', responsable: 'Coordinador de Transporte (Suc. de Asunción, Gran Asunción y CD) / Encargado de Depósito (CDE-ENC-PJC-Cnel Oviedo)', registro: 'No aplica' },
+                            { id: '7.3.2', actividad: 'Entrega al Chofer el original de la factura y recibo para el envío al Cliente.', responsable: 'Cajero', registro: 'Factura impresa' },
+                            { id: '7.3.3', actividad: 'Entrega al Chofer los articulos de los pedidos asignados y solicita la firma del Pedido como constancia del retiro.', responsable: 'Encargado de Depósito', registro: 'Pedido' },
+                            { id: '7.3.4', actividad: 'Traslada el pedido y realiza las entregas asignadas.', responsable: 'Chofer', registro: 'No aplica' },
+                            { id: '7.3.5', actividad: 'Si debe hacer firmar la Factura, verifica que el firmante este autorizado consultando en la app el registro de firmas.', responsable: 'Chofer', registro: 'App Delivery / Factura impresa' },
+                            { id: '7.3.6', actividad: 'Finalizada la entrega, realiza la rendición de la documentación y los valores si fueron realizados cobros al Cajero.', responsable: 'Chofer', registro: 'No aplica' }
+                        ]
+                    },
+                    {
+                        id: '7.4', title: 'ENVÍO POR ENCOMIENDA',
+                        items: [
+                            { id: '7.4.1', actividad: 'Prepara la carga según el tipo de artículo y agrega la etiqueta para el envío con los datos necesarios para su identificación.', responsable: 'Encargado de Depósito', registro: 'No aplica' },
+                            { id: '7.4.2', actividad: 'Solicita al Cajero la documentación de la venta y anexa a la carga para el Cliente.', responsable: 'Encargado de Depósito', registro: 'No aplica' },
+                            { id: '7.4.3', actividad: 'Si debe abonar el envío, solicita los fondos según PG-FI-02 Caja chica.', responsable: 'Encargado de Depósito', registro: 'No aplica' },
+                            { id: '7.4.4', actividad: 'Coordina con el Chofer el traslado para el envio. Si corresponde, entrega los valores para el pago de la encomienda.', responsable: 'Encargado de Depósito', registro: 'No aplica' },
+                            { id: '7.4.5', actividad: 'Si la misma Transportadora pasa a retirar, entrega la carga y firma la Boleta de Levante.', responsable: 'Encargado de Depósito', registro: 'Boleta de Levante' },
+                            { id: '7.4.6', actividad: 'Traslada el pedido hasta la Transportadora y entrega la carga con las indicaciones correspondientes. Si corresponde, realiza el pago y solicita el comprobante correspondiente.', responsable: 'Chofer', registro: 'Boleta de Levante / Factura' },
+                            { id: '7.4.7', actividad: 'Finalizada la entrega, entrega la Boleta de Levante al Encargado de Depósito y si corresponde, rinde los valores al Encargado de Caja Chica.', responsable: 'Chofer', registro: 'No aplica' },
+                            { id: '7.4.8', actividad: 'Anexa la Boleta de levante al Pedido y archiva como constancia.', responsable: 'Encargado de Depósito', registro: 'Boleta de Levante' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // --- DOM Elements ---
+        const container = document.getElementById('steps-container');
+        const responsableFilter = document.getElementById('filter-responsable');
+        const registroFilter = document.getElementById('filter-registro');
+        const searchInput = document.getElementById('search-input');
+        const suggestionsDatalist = document.getElementById('search-suggestions');
+
+        // --- Data for Filters ---
+        const uniqueResponsables = new Set();
+        const uniqueRegistros = new Set();
+        const allTextContent = new Set();
+        
+        // --- Core Functions ---
+        function createTableFromItems(items) {
+            const table = document.createElement('table');
+            table.className = 'steps-table';
+            let tableContent = `<thead><tr><th>Paso</th><th>Actividad</th><th>Responsable</th><th>Registro</th></tr></thead><tbody>`;
+            
+            items.forEach(detail => {
+                tableContent += `<tr data-responsable="${detail.responsable}" data-registro="${detail.registro}">
+                    <td data-label="Paso">${detail.id}</td>
+                    <td data-label="Actividad">${detail.actividad}</td>
+                    <td data-label="Responsable">${detail.responsable}</td>
+                    <td data-label="Registro">${detail.registro}</td>
+                </tr>`;
+
+                uniqueResponsables.add(detail.responsable);
+                if (detail.registro !== 'No aplica') uniqueRegistros.add(detail.registro);
+                (detail.actividad + ' ' + detail.responsable + ' ' + detail.registro).match(/\b(\w{4,})\b/g)?.forEach(word => allTextContent.add(word.toLowerCase()));
+            });
+
+            table.innerHTML = tableContent + `</tbody>`;
+            return table;
+        }
+
+        function createAccordion(item) {
+            const accordion = document.createElement('div');
+            accordion.className = 'accordion';
+            
+            const header = document.createElement('div');
+            header.className = 'accordion-header';
+            header.innerHTML = `<h3>${item.id} ${item.title}</h3><div class="icon">▾</div>`;
+
+            const content = document.createElement('div');
+            content.className = 'accordion-content';
+            const innerContent = document.createElement('div');
+            innerContent.className = 'accordion-content-inner';
+            
+            const paddedContent = document.createElement('div');
+            paddedContent.className = 'accordion-content-inner-padded';
+            
+            innerContent.appendChild(paddedContent);
+            content.appendChild(innerContent);
+            accordion.appendChild(header);
+            accordion.appendChild(content);
+            
+            if (item.items) {
+                paddedContent.appendChild(createTableFromItems(item.items));
+            }
+
+            if (item.subAccordions) {
+                item.subAccordions.forEach(subItem => paddedContent.appendChild(createAccordion(subItem)));
+            }
+            return accordion;
+        }
+
+        // --- Initial Page Build ---
+        stepsData.forEach(step => container.appendChild(createAccordion(step)));
+        [...uniqueResponsables].sort().forEach(r => responsableFilter.innerHTML += `<option value="${r}">${r}</option>`);
+        [...uniqueRegistros].sort().forEach(r => registroFilter.innerHTML += `<option value="${r}">${r}</option>`);
+        [...allTextContent].sort().forEach(text => suggestionsDatalist.innerHTML += `<option value="${text}"></option>`);
+
+        // --- Event Handlers ---
+        container.addEventListener('click', function(e) {
+            const header = e.target.closest('.accordion-header');
+            if (!header) return;
+
+            header.parentElement.classList.toggle('active');
+        });
+        
+        const applyFilters = () => {
+            const respValue = responsableFilter.value;
+            const regValue = registroFilter.value;
+            const searchValue = searchInput.value.toLowerCase();
+            
+            document.querySelectorAll('.accordion').forEach(accordion => {
+                let hasVisibleChild = false;
+                
+                accordion.querySelectorAll('.steps-table tr[data-responsable]').forEach(row => {
+                    const respMatch = respValue === 'todos' || row.dataset.responsable === respValue;
+                    const regMatch = regValue === 'todos' || row.dataset.registro === regValue;
+                    const searchMatch = searchValue === '' || row.textContent.toLowerCase().includes(searchValue);
+                    
+                    if(respMatch && regMatch && searchMatch) {
+                        row.style.display = '';
+                        hasVisibleChild = true;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                accordion.querySelectorAll('.accordion').forEach(subAccordion => {
+                    if (subAccordion.style.display !== 'none') hasVisibleChild = true;
+                });
+
+                accordion.style.display = hasVisibleChild ? '' : 'none';
+            });
+        };
+
+        responsableFilter.addEventListener('change', applyFilters);
+        registroFilter.addEventListener('change', applyFilters);
+        searchInput.addEventListener('input', applyFilters);
+    });
+    </script>
+</body>
+</html>
